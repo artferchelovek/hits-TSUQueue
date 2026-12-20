@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>TSUQueue — мокапы</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .linkcard {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px; border-radius: 16px;
+    background: #fff; border: 1px solid #C2C7CE;
+    text-decoration: none; color: #191C20;
+    transition: box-shadow .2s ease, transform .15s ease, border-color .2s ease;
+  }
+  .linkcard:hover { box-shadow: 0 8px 24px -12px rgba(0,40,80,.35); transform: translateY(-2px); border-color: #006497; }
+  .linkcard .ms { font-size: 28px; color: #006497; }
+  .linkcard .l { flex: 1; }
+  .linkcard .l .t { font-size: 15px; font-weight: 600; }
+  .linkcard .l .d { font-size: 12.5px; color: #5A6472; margin-top: 2px; }
+
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+  .sw { border-radius: 14px; overflow: hidden; border: 1px solid rgba(0,0,0,.08); }
+  .sw .c { height: 64px; }
+  .sw .n { padding: 8px 10px; background: #fff; }
+  .sw .n .k { font-size: 12px; font-weight: 600; }
+  .sw .n .v { font-size: 11px; color: #5A6472; font-variant-numeric: tabular-nums; }
+
+  .type-row { display: flex; align-items: baseline; gap: 24px; padding: 10px 0; border-bottom: 1px solid #DEE3EA; }
+  .type-row .tag { width: 120px; flex: none; font-size: 12px; font-weight: 600; color: #5A6472; }
+
+  .icons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .icons span {
+    width: 56px; height: 56px; border-radius: 14px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    background: #fff; border: 1px solid #DEE3EA;
+  }
+  .icons span i { font-size: 22px; color: #191C20; font-style: normal; }
+  .icons span em { font-size: 9px; font-style: normal; color: #5A6472; }
+
+  section { margin-top: 56px; }
+  section > h2 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  section > .note { font-size: 14px; color: #5A6472; margin-bottom: 20px; max-width: 720px; }
+
+  .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .themes h3 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 10px; color: #5A6472; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-head rise">
+    <span class="eyebrow">Дизайн-мокапы · v1 · 2026-12-10</span>
+    <h1 class="sheet-title">TSUQueue — макеты интерфейса</h1>
+    <p class="sheet-sub">Материал 3 (seed #0072BC, ТГУ), Inter по шкале M3, Material Symbols Outlined.
+    Значения токенов приближены вручную — при реализации экспортируются из Material Theme Builder.
+    Экраны сверстаны по docs/UX.md и docs/DESIGN.md.</p>
+  </div>
+
+  <div class="grid rise-1">
+    <a class="linkcard" href="login.html"><span class="ms">login</span><span class="l"><span class="t">Вход и активация</span><span class="d">студент · телефон</span></span><span class="ms">chevron_right</span></a>
+    <a class="linkcard" href="student-queue.html"><span class="ms">format_list_numbered</span><span class="l"><span class="t">Коллоквиум — очередь студента</span><span class="d">студент · 3 состояния + десктоп</span></span><span class="ms">chevron_right</span></a>
+    <a class="linkcard" href="student-swap.html"><span class="ms">swap_horiz</span><span class="l"><span class="t">Обмен местами</span><span class="d">студент · телефон</span></span><span class="ms">chevron_right</span></a>
+    <a class="linkcard" href="teacher-panel.html"><span class="ms">co_present</span><span class="l"><span class="t">Панель сдачи</span><span class="d">преподаватель · телефон + десктоп</span></span><span class="ms">chevron_right</span></a>
+    <a class="linkcard" href="responsible-create.html"><span class="ms">add_circle</span><span class="l"><span class="t">Создание коллоквиума</span><span class="d">ответственный · телефон</span></span><span class="ms">chevron_right</span></a>
+    <a class="linkcard" href="admin-subjects.html"><span class="ms">domain</span><span class="l"><span class="t">Предметы и импорт</span><span class="d">администратор · десктоп</span></span><span class="ms">chevron_right</span></a>
+  </div>
+
+  <section class="rise-2">
+    <h2>Палитра</h2>
+    <p class="note">Semantic-токены Material 3. В компонентах используются только они, не сырые HEX.</p>
+    <div class="themes">
+      <div>
+        <h3>Light</h3>
+        <div class="swatches">
+          <div class="sw"><div class="c" style="background:#006497"></div><div class="n"><div class="k">primary</div><div class="v">#006497</div></div></div>
+          <div class="sw"><div class="c" style="background:#CBE7FF"></div><div class="n"><div class="k">primary-container</div><div class="v">#CBE7FF</div></div></div>
+          <div class="sw"><div class="c" style="background:#D3E4F4"></div><div class="n"><div class="k">secondary-container</div><div class="v">#D3E4F4</div></div></div>
+          <div class="sw"><div class="c" style="background:#B2EBFF"></div><div class="n"><div class="k">tertiary-container</div><div class="v">#B2EBFF</div></div></div>
+          <div class="sw"><div class="c" style="background:#FFDAD6"></div><div class="n"><div class="k">error-container</div><div class="v">#FFDAD6</div></div></div>
+          <div class="sw"><div class="c" style="background:#F8F9FC; border-bottom:1px solid #eee"></div><div class="n"><div class="k">surface</div><div class="v">#F8F9FC</div></div></div>
+        </div>
+      </div>
+      <div>
+        <h3>Dark</h3>
+        <div class="swatches">
+          <div class="sw"><div class="c" style="background:#93CCFF"></div><div class="n"><div class="k">primary</div><div class="v">#93CCFF</div></div></div>
+          <div class="sw"><div class="c" style="background:#004B72"></div><div class="n"><div class="k">primary-container</div><div class="v">#004B72</div></div></div>
+          <div class="sw"><div class="c" style="background:#384956"></div><div class="n"><div class="k">secondary-container</div><div class="v">#384956</div></div></div>
+          <div class="sw"><div class="c" style="background:#004E59"></div><div class="n"><div class="k">tertiary-container</div><div class="v">#004E59</div></div></div>
+          <div class="sw"><div class="c" style="background:#93000A"></div><div class="n"><div class="k">error-container</div><div class="v">#93000A</div></div></div>
+          <div class="sw"><div class="c" style="background:#101418"></div><div class="n"><div class="k">surface</div><div class="v">#101418</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rise-2">
+    <h2>Типографика</h2>
+    <p class="note">Inter, шкала Material 3. Базовый стиль — body-medium.</p>
+    <div>
+      <div class="type-row"><span class="tag">headline-medium</span><span class="t-hm">Вы 3-й в очереди</span></div>
+      <div class="type-row"><span class="tag">headline-small</span><span class="t-hs">Математический анализ</span></div>
+      <div class="type-row"><span class="tag">title-medium</span><span class="t-tm">Коллоквиум №1 — пределы</span></div>
+      <div class="type-row"><span class="tag">title-small</span><span class="t-ts">Иванов А. А. · 431 группа</span></div>
+      <div class="type-row"><span class="tag">body-large</span><span class="t-bl">Окно записи закрывается в 23:59, очередь движется в реальном времени.</span></div>
+      <div class="type-row"><span class="tag">body-medium</span><span class="t-bm">Смена преподавателя переместит вас в конец новой очереди.</span></div>
+      <div class="type-row"><span class="tag">body-small</span><span class="t-bs">Запись №47 · 09:32:04</span></div>
+      <div class="type-row"><span class="tag">label-large</span><span class="t-ll"><button class="btn btn-tonal" style="height:36px">Записаться</button></span></div>
+    </div>
+  </section>
+
+  <section class="rise-3">
+    <h2>Иконки</h2>
+    <p class="note">Material Symbols Outlined; ось FILL — для активных состояний.</p>
+    <div class="icons">
+      <span><i class="ms">login</i><em>login</em></span>
+      <span><i class="ms">format_list_numbered</i><em>queue</em></span>
+      <span><i class="ms">swap_horiz</i><em>swap</em></span>
+      <span><i class="ms">co_present</i><em>teacher</em></span>
+      <span><i class="ms">school</i><em>school</em></span>
+      <span><i class="ms">notifications</i><em>notify</em></span>
+      <span><i class="ms">record_voice_over</i><em>called</em></span>
+      <span><i class="ms fill" style="color:#006497">task_alt</i><em>filled</em></span>
+      <span><i class="ms">schedule</i><em>schedule</em></span>
+      <span><i class="ms">event_cancel</i><em>cancel</em></span>
+      <span><i class="ms">person_off</i><em>no-show</em></span>
+      <span><i class="ms">history</i><em>history</em></span>
+    </div>
+  </section>
+
+  <section class="rise-3">
+    <h2>Статусы записи</h2>
+    <p class="note">Различаются парой контейнера и иконкой — не только цветом (доступность).</p>
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+      <span class="chip"><span class="ms">schedule</span>Ожидает · 3-й</span>
+      <span class="chip chip-primary"><span class="ms">record_voice_over</span>Вызван</span>
+      <span class="chip chip-tertiary"><span class="ms">co_present</span>На сдаче</span>
+      <span class="chip chip-outline"><span class="ms">task_alt</span>Завершена · сдал</span>
+      <span class="chip chip-outline"><span class="ms">block</span>Отменена</span>
+      <span class="chip chip-error"><span class="ms">person_off</span>Неявка</span>
+    </div>
+  </section>
+</div>
+</body>
+</html>

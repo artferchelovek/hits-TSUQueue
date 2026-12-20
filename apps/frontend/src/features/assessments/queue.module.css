@@ -1,0 +1,67 @@
+.sectionHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.sectionHeading h2, .sidebar h2 { font-size: 22px; line-height: 28px; font-weight: 400; }
+.hint { color: var(--md-on-surface-variant); font-size: 13px; line-height: 22px; margin: 12px 0; }
+.badge { background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-size: 12px; line-height: 18px; padding: 6px 12px; border-radius: 8px; display: inline-block; flex: none; }
+.assessmentList { display: grid; }
+.assessmentList > a { display: flex; align-items: center; gap: 16px; text-decoration: none; color: var(--md-on-surface); padding: 20px 0; border-top: 1px solid var(--md-outline-variant); }
+.assessmentList > a > div { flex: 1; min-width: 0; }
+.assessmentList strong { display: block; font-size: 16px; font-weight: 500; line-height: 24px; overflow-wrap: anywhere; }
+.assessmentList > a > div > span { display: block; font-size: 12px; color: var(--md-on-surface-variant); line-height: 20px; }
+.createForm { margin-top: 24px; margin-bottom: 24px; }
+.times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.times input { min-width: 0; }
+.createForm textarea, .createForm select, .sidebar select { border: 1px solid var(--md-outline); width: 100%; padding: 12px 14px; min-height: 52px; border-radius: 12px; font: inherit; font-size: 15px; background: var(--md-surface); color: var(--md-on-surface); }
+.createForm textarea { resize: vertical; }
+.modePicker, .teacherPicker { border: 0; display: grid; gap: 10px; }
+.modePicker legend, .teacherPicker legend { padding: 0 0 10px; font-size: 13px; }
+.modePicker label, .teacherPicker label { display: flex; gap: 12px; align-items: center; padding: 14px; border: 1px solid var(--md-outline-variant); border-radius: 12px; cursor: pointer; }
+.modePicker b, .teacherPicker b { display: block; font-size: 14px; line-height: 22px; font-weight: 500; }
+.modePicker small, .teacherPicker small { display: block; font-size: 12px; line-height: 20px; color: var(--md-on-surface-variant); }
+.modePicker input, .teacherPicker input { width: 20px; height: 20px; accent-color: var(--md-primary); flex: none; }
+.actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.back { display: inline-flex; gap: 8px; align-items: center; min-height: 48px; color: var(--md-primary); text-decoration: none; margin-bottom: 20px; font-size: 14px; }
+.pageHeading { margin-bottom: 32px; }
+.pageHeading h1 { font-size: 28px; line-height: 36px; font-weight: 400; margin: 16px 0 10px; overflow-wrap: anywhere; }
+.pageHeading p { font-size: 14px; line-height: 24px; white-space: pre-line; }
+.pageGrid { display: grid; grid-template-columns: minmax(300px, .8fr) minmax(0, 1.2fr); gap: 24px; align-items: start; }
+.sidebar { display: grid; gap: 20px; min-width: 0; }
+.sidebar > section { padding: 24px; }
+.sidebar .actions > button { white-space: normal; }
+.myEntry { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.myEntry[data-status='called'] { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.myEntry[data-status='in_progress'] { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+.kicker { font-size: 11px; line-height: 16px; letter-spacing: 1px; text-transform: uppercase; }
+.position { font-size: 52px; line-height: 64px; font-weight: 500; margin: 10px 0; font-variant-numeric: tabular-nums; }
+.position > span { display: block; font-size: 12px; line-height: 20px; font-weight: 400; }
+.enrollForm { display: grid; gap: 12px; margin-top: 20px; }
+.person { min-width: 0; flex: 1; }
+.person strong { display: block; font-size: 14px; line-height: 22px; font-weight: 500; overflow-wrap: anywhere; }
+.person > span { display: block; font-size: 12px; line-height: 20px; color: var(--md-on-surface-variant); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+.tabs button { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: transparent; color: var(--md-on-surface); border: 1px solid var(--md-outline-variant); border-radius: 12px; font: inherit; font-size: 12px; cursor: pointer; min-height: 48px; }
+.tabs button[aria-pressed='true'] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border-color: transparent; }
+.tabs button span { overflow-wrap: anywhere; }
+.queueList { list-style: none; }
+.queueList li { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--md-outline-variant); }
+.queueList li[data-mine='true'] { background: color-mix(in srgb, var(--md-primary-container) 35%, transparent); border-radius: 12px; padding-left: 12px; padding-right: 12px; }
+.rank { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-size: 12px; font-weight: 500; flex: none; }
+.smallButton { min-height: 48px; border: 0; border-radius: 999px; padding: 10px 16px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: inherit; font-size: 12px; flex: none; }
+.smallButton > span { font-size: 18px; }
+.nowCard { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); padding: 18px; border-radius: 16px; display: grid; gap: 14px; margin-top: 20px; }
+.nowCard > strong { font-size: 18px; line-height: 26px; font-weight: 500; }
+.nowCard > span:not(.kicker) { font-size: 12px; margin-top: -10px; }
+.callNext { width: 100%; margin-top: 20px; min-height: 56px; }
+.calledList { margin-top: 24px; }
+.calledList h3, .subheading { font-size: 15px; line-height: 24px; font-weight: 500; }
+.calledRow { border-top: 1px solid var(--md-outline-variant); padding: 16px 0; }
+.threeActions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.threeActions > button { min-width: 0; padding: 10px 4px; font-size: 12px; border-radius: 12px; }
+.dangerText { color: var(--md-error); background: transparent; border: 0; cursor: pointer; padding: 10px 12px; min-height: 48px; font: inherit; font-size: 13px; }
+.subheading { margin-top: 28px; margin-bottom: 10px; }
+.people { list-style: none; }
+.people > li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--md-outline-variant); }
+.people > li > span { font-size: 14px; line-height: 22px; }
+.addTeacher { display: grid; gap: 12px; margin-top: 20px; }
+.offline { background: var(--md-secondary-container); color: var(--md-on-secondary-container); padding: 14px; border-radius: 12px; font-size: 13px; line-height: 20px; margin-bottom: 20px; }
+@media (max-width: 900px) { .pageGrid { grid-template-columns: minmax(0, 1fr); } .times { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 500px) { .assessmentList > a { flex-wrap: wrap; } .assessmentList > a > div { flex-basis: calc(100% - 40px); } .people > li { flex-wrap: wrap; } .people > li .actions { margin-top: 0; } .sectionHeading { flex-wrap: wrap; } }

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>TSUQueue — предметы и импорт</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  .d-body { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topnav {
+    height: 64px; flex: none; display: flex; align-items: center; gap: 20px;
+    padding: 0 28px; border-bottom: 1px solid var(--md-outline-variant);
+  }
+  .topnav .brand { display: flex; align-items: center; gap: 10px; }
+  .topnav .brand .mark {
+    width: 36px; height: 36px; border-radius: 11px;
+    background: var(--md-primary); color: var(--md-on-primary);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .topnav .brand .mark .ms { font-size: 20px; }
+  .topnav .nav { display: flex; gap: 4px; margin-left: 24px; }
+  .topnav .nav a {
+    padding: 10px 16px; border-radius: 20px;
+    font-size: 14px; font-weight: 600; text-decoration: none;
+    color: var(--md-on-surface-variant); transition: background .2s, color .2s;
+  }
+  .topnav .nav a.active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+  .topnav .spacer { flex: 1; }
+  .content { flex: 1; display: grid; grid-template-columns: 1.6fr 1fr; gap: 28px; padding: 28px; }
+
+  table.subj { width: 100%; border-collapse: collapse; }
+  table.subj th {
+    text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--md-on-surface-variant); padding: 10px 14px; border-bottom: 1px solid var(--md-outline-variant);
+  }
+  table.subj td { padding: 16px 14px; border-bottom: 1px solid var(--md-outline-variant); vertical-align: middle; }
+  table.subj tr:last-child td { border-bottom: none; }
+  table.subj td .n { font-size: 15px; font-weight: 600; }
+  table.subj td .d { font-size: 12.5px; color: var(--md-on-surface-variant); margin-top: 2px; }
+  table.subj td .ln { font-size: 13px; line-height: 19px; }
+  table.subj td .ln b { font-weight: 600; color: var(--md-on-surface); }
+  .subj-actions { display: flex; gap: 4px; }
+
+  .import { display: flex; flex-direction: column; gap: 14px; }
+  .drop {
+    border: 2px dashed var(--md-outline); border-radius: 18px;
+    padding: 26px 20px; text-align: center; cursor: pointer;
+    transition: border-color .2s, background .2s;
+    background: color-mix(in srgb, var(--md-surface-variant) 30%, transparent);
+  }
+  .drop:hover { border-color: var(--md-primary); background: color-mix(in srgb, var(--md-primary-container) 25%, transparent); }
+  .drop .ms { font-size: 34px; color: var(--md-primary); }
+  .drop .t { font-size: 14.5px; font-weight: 600; margin-top: 8px; }
+  .drop .d { font-size: 12.5px; color: var(--md-on-surface-variant); margin-top: 4px; }
+
+  .report { display: flex; flex-direction: column; gap: 8px; }
+  .rep-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 14px; background: var(--md-surface);
+    border: 1px solid var(--md-outline-variant);
+  }
+  .rep-row .ms { font-size: 20px; }
+  .rep-row .who { flex: 1; }
+  .rep-row .who .l { font-size: 13.5px; font-weight: 600; display: block; }
+  .rep-row .who .s { font-size: 12px; color: var(--md-on-surface-variant); margin-top: 1px; display: block; }
+  .rep-row.ok .ms { color: var(--md-tertiary); }
+  .rep-row.err { border-color: var(--md-error); }
+  .rep-row.err .ms { color: var(--md-error); }
+
+  .invite-row { display: flex; gap: 10px; margin-top: 14px; }
+  .invite-row .field { flex: 1; }
+  .invite-row .btn { height: 52px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-head rise">
+    <span class="eyebrow">Экран 06 · администратор</span>
+    <h1 class="sheet-title">Предметы и импорт студентов</h1>
+    <p class="sheet-sub">Десктоп администратора: предметы (создание, ответственные), приглашение преподавателей и импорт CSV с отчётом.
+    Импорт и переотправка приглашений доступны и ответственному внутри своего предмета.</p>
+  </div>
+
+  <div class="frame-block rise-1">
+    <div class="desktop" style="min-height:640px">
+      <div class="browser">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="url"><span class="ms" style="font-size:14px">lock</span>tsuqueue.example.ru/admin</span>
+      </div>
+      <div class="d-body">
+        <div class="topnav">
+          <div class="brand">
+            <div class="mark"><span class="ms">format_list_numbered</span></div>
+            <span class="t-tm">TSUQueue</span>
+          </div>
+          <div class="nav">
+            <a class="active" href="#">Предметы</a>
+            <a href="#">Пользователи</a>
+            <a href="#">Аудит</a>
+          </div>
+          <span class="spacer"></span>
+          <span class="chip chip-outline"><span class="ms">admin_panel_settings</span>Администратор</span>
+          <button class="icon-btn"><span class="ms">account_circle</span></button>
+        </div>
+        <div class="content">
+          <div class="card">
+            <table class="subj">
+              <thead><tr>
+                <th>Предмет</th><th>Ответственные</th><th>Участники</th><th>Активные коллоквиумы</th><th></th>
+              </tr></thead>
+              <tbody>
+                <tr>
+                  <td><div class="n">Математический анализ</div><div class="d">семестр 2026/2027</div></td>
+                  <td>
+                    <div class="ln"><b>Иванов А. А.</b> — ответственный</div>
+                  </td>
+                  <td>
+                    <div class="ln"><b>47</b> студентов</div>
+                    <div class="ln"><b>3</b> преподавателя</div>
+                  </td>
+                  <td><span class="chip chip-primary"><span class="ms" style="font-size:14px">bolt</span>1 идёт</span></td>
+                  <td><div class="subj-actions">
+                    <button class="icon-btn" title="Изменить"><span class="ms">edit</span></button>
+                    <button class="icon-btn" title="Удалить"><span class="ms">delete</span></button>
+                  </div></td>
+                </tr>
+                <tr>
+                  <td><div class="n">Дискретная математика</div><div class="d">семестр 2026/2027</div></td>
+                  <td>
+                    <div class="ln"><b>Смирнова Е. В.</b> — ответственный</div>
+                    <div class="ln"><b>Орлов Д. К.</b> — ответственный</div>
+                  </td>
+                  <td>
+                    <div class="ln"><b>93</b> студента</div>
+                    <div class="ln"><b>4</b> преподавателя</div>
+                  </td>
+                  <td><span class="chip chip-outline">нет</span></td>
+                  <td><div class="subj-actions">
+                    <button class="icon-btn" title="Изменить"><span class="ms">edit</span></button>
+                    <button class="icon-btn" title="Удалить"><span class="ms">delete</span></button>
+                  </div></td>
+                </tr>
+                <tr>
+                  <td><div class="n">Физика (молекулярная)</div><div class="d">семестр 2026/2027</div></td>
+                  <td>
+                    <div class="ln"><b>Гаврилов П. П.</b> — ответственный</div>
+                  </td>
+                  <td>
+                    <div class="ln"><b>120</b> студентов</div>
+                    <div class="ln"><b>2</b> преподавателя</div>
+                  </td>
+                  <td><span class="chip"><span class="ms" style="font-size:14px">schedule</span>запись открыта</span></td>
+                  <td><div class="subj-actions">
+                    <button class="icon-btn" title="Изменить"><span class="ms">edit</span></button>
+                    <button class="icon-btn" title="Удалить"><span class="ms">delete</span></button>
+                  </div></td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="padding:14px; display:flex; justify-content:space-between; align-items:center; gap:12px">
+              <span class="t-bs" style="color:var(--md-on-surface-variant)">Удаление предмета — только без активных коллоквиумов, каскадом</span>
+              <button class="btn btn-tonal"><span class="ms">add</span>Новый предмет</button>
+            </div>
+          </div>
+
+          <div class="import">
+            <div class="card" style="padding:20px">
+              <div class="t-tm" style="margin-bottom:4px">Приглашение преподавателя</div>
+              <div class="t-bs" style="color:var(--md-on-surface-variant)">Одноразовая ссылка, 72 часа. Назначить в предмет сможет администратор или ответственный.</div>
+              <div class="invite-row">
+                <div class="field" style="flex:1"><input placeholder="petrov@tsu.ru"></div>
+                <button class="btn btn-filled"><span class="ms">send</span>Отправить</button>
+              </div>
+            </div>
+
+            <div class="drop">
+              <span class="ms">upload_file</span>
+              <div class="t">Импорт студентов — CSV</div>
+              <div class="d">ФИО, email, группа (необязательно) · из Google Forms</div>
+            </div>
+
+            <div class="report">
+              <div class="rep-row ok">
+                <span class="ms">check_circle</span>
+                <div class="who">
+                  <div class="l">42 приглашено</div>
+                  <div class="s">письма со ссылками отправлены</div>
+                </div>
+              </div>
+              <div class="rep-row ok">
+                <span class="ms">link</span>
+                <div class="who">
+                  <div class="l">3 связано с существующими аккаунтами</div>
+                  <div class="s">уже учились в других предметах</div>
+                </div>
+              </div>
+              <div class="rep-row err">
+                <span class="ms">error</span>
+                <div class="who">
+                  <div class="l">2 строки с ошибками</div>
+                  <div class="s">строка 17: неверный email · строка 31: дубликат</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Десктоп администратора.</b> Слева — предметы с живыми статусами и контролем удаления (каскад только без активных сдач). Справа — приглашение преподавателя и импорт CSV с построчным отчётом.</figcaption>
+  </div>
+</div>
+</body>
+</html>

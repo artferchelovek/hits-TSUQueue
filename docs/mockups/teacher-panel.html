@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>TSUQueue — панель сдачи</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  .body { display: flex; flex-direction: column; height: 100%; }
+
+  .work {
+    margin: 10px 16px 0; padding: 14px 16px; border-radius: 18px;
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: var(--shadow-1);
+  }
+  .work .head { display: flex; align-items: center; justify-content: space-between; }
+  .work .head .label { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+  .work .head .t { font-size: 12px; opacity: .8; }
+  .work .who { display: flex; align-items: center; gap: 12px; }
+  .work .avatar {
+    width: 42px; height: 42px; border-radius: 50%; flex: none;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;
+  }
+  .work .who .n { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+  .work .who .g { font-size: 12.5px; opacity: .8; margin-top: 1px; }
+  .work.now { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+  .work.now .avatar { background: color-mix(in srgb, var(--md-on-tertiary-container) 12%, transparent); }
+  .work.called { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+  .work.called .avatar { background: color-mix(in srgb, var(--md-on-primary-container) 12%, transparent); }
+
+  /* Ряд результата — сегментированный, три равных */
+  .seg3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .seg3 .sbtn {
+    height: 36px; border-radius: 18px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-family: inherit; font-size: 12.5px; font-weight: 700;
+    border: 1.5px solid currentColor; background: transparent; color: inherit;
+    cursor: pointer; transition: background .15s, color .15s; opacity: .85;
+  }
+  .seg3 .sbtn.on { background: var(--md-tertiary); color: var(--md-on-tertiary); border-color: var(--md-tertiary); opacity: 1; }
+
+  /* Ряд действий — равные колонки, без переноса */
+  .acts3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .acts3 .btn { height: 40px; padding: 0 6px; font-size: 12.5px; border-radius: 20px; }
+  .acts3 .btn .ms { font-size: 17px; }
+
+  .call-next {
+    margin: 12px 16px 0; height: 62px; border-radius: 20px;
+    border: none; cursor: pointer; font-family: inherit;
+    background: var(--md-primary); color: var(--md-on-primary);
+    font-size: 16px; font-weight: 700; letter-spacing: .01em;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: var(--shadow-2);
+    transition: box-shadow .2s, transform .12s;
+  }
+  .call-next:hover { box-shadow: var(--shadow-3); }
+  .call-next:active { transform: scale(.98); }
+  .call-next .cnt {
+    min-width: 26px; height: 26px; padding: 0 8px; border-radius: 13px;
+    background: color-mix(in srgb, var(--md-on-primary) 18%, transparent);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800;
+  }
+
+  .list-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px 6px; color: var(--md-on-surface-variant);
+  }
+  .call-mini {
+    margin-left: auto; height: 30px; padding: 0 12px; border-radius: 15px;
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--md-secondary-container); color: var(--md-on-secondary-container);
+    font-family: inherit; font-size: 11.5px; font-weight: 700; border: none; cursor: pointer;
+    transition: background .2s;
+    flex: none;
+  }
+  .call-mini:hover { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+
+  .resp-card {
+    margin: 10px 16px 0; padding: 14px 16px; border-radius: 18px;
+    border: 1.5px dashed var(--md-outline); color: var(--md-on-surface-variant);
+  }
+  .resp-card .t-ts { color: var(--md-on-surface); }
+
+  /* Desktop: без внутренних скроллов, натуральная высота */
+  .d-body { flex: 1; display: grid; grid-template-columns: 400px 1fr; gap: 24px; padding: 24px 28px; }
+  .d-left { display: flex; flex-direction: column; gap: 12px; }
+  .d-right { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .d-queue { padding: 8px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-head rise">
+    <span class="eyebrow">Экран 04 · принимающий</span>
+    <h1 class="sheet-title">Панель сдачи</h1>
+    <p class="sheet-sub">Переработанная версия: «Сейчас сдаёт» с рядом результата, вызванные — компактными строками
+    с тремя равными действиями (без разъезда кнопок), вызов следующего крупно, ожидание — списком с быстрым вызовом.</p>
+  </div>
+
+  <div class="row">
+    <!-- light mobile: принимающий -->
+    <div class="frame-block rise-1">
+      <div class="phone">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="right"><span class="ms" style="font-size:15px">signal_cellular_alt</span><span class="ms" style="font-size:15px">wifi</span><span class="ms" style="font-size:15px">battery_full</span></span></div>
+          <div class="appbar">
+            <button class="icon-btn"><span class="ms">menu</span></button>
+            <div class="title">
+              <div class="t-tm">Коллоквиум №1 — пределы</div>
+              <div class="t-bs">Вы принимающий · ваша очередь</div>
+            </div>
+            <button class="icon-btn"><span class="ms">notifications</span></button>
+          </div>
+          <div class="body">
+            <div class="work now">
+              <div class="head"><span class="label">Сейчас сдаёт</span><span class="t">с 10:02</span></div>
+              <div class="who">
+                <div class="avatar">ИМ</div>
+                <div>
+                  <div class="n">Иванова Мария Сергеевна</div>
+                  <div class="g">431 группа · аудитория 224</div>
+                </div>
+              </div>
+              <div class="seg3">
+                <button class="sbtn on"><span class="ms" style="font-size:15px">check</span>Сдал</button>
+                <button class="sbtn"><span class="ms" style="font-size:15px">close</span>Не сдал</button>
+                <button class="sbtn">Без отметки</button>
+              </div>
+              <button class="btn btn-filled btn-block"><span class="ms">done_all</span>Завершить приём</button>
+            </div>
+
+            <div class="work called">
+              <div class="head"><span class="label">Вызван</span><span class="t">10:06</span></div>
+              <div class="who">
+                <div class="avatar">ВС</div>
+                <div>
+                  <div class="n">Волков Степан Андреевич</div>
+                  <div class="g">427 группа · идёт к аудитории</div>
+                </div>
+              </div>
+              <div class="acts3">
+                <button class="btn btn-filled"><span class="ms">play_arrow</span>Начать</button>
+                <button class="btn btn-outlined"><span class="ms">skip_next</span>Пропустить</button>
+                <button class="btn btn-text" style="color:var(--md-on-primary-container)">Неявка</button>
+              </div>
+            </div>
+
+            <button class="call-next">
+              <span class="ms">navigation</span>
+              Вызвать следующего
+              <span class="cnt">23</span>
+            </button>
+
+            <div class="list-head">
+              <span class="t-bs">Ожидают · 23 · вызывайте любого</span>
+            </div>
+            <div class="scrollable">
+              <div class="q-list">
+                <div class="q-item">
+                  <span class="pos">1</span>
+                  <span class="who"><span class="name">Гаврилова Анна Дмитриевна</span><span class="group">428 группа</span></span>
+                  <button class="call-mini"><span class="ms" style="font-size:14px">record_voice_over</span>Вызвать</button>
+                </div>
+                <div class="q-item">
+                  <span class="pos">2</span>
+                  <span class="who"><span class="name">Кузнецов Артём Игоревич</span><span class="group">431 группа</span></span>
+                  <button class="call-mini"><span class="ms" style="font-size:14px">record_voice_over</span>Вызвать</button>
+                </div>
+                <div class="q-item">
+                  <span class="pos">3</span>
+                  <span class="who"><span class="name">Литвинова Ольга Павловна</span><span class="group">431 группа</span></span>
+                  <button class="call-mini"><span class="ms" style="font-size:14px">record_voice_over</span>Вызвать</button>
+                </div>
+                <div class="q-item">
+                  <span class="pos">4</span>
+                  <span class="who"><span class="name">Мельников Даниил Олегович</span><span class="group">427 группа</span></span>
+                  <button class="call-mini"><span class="ms" style="font-size:14px">record_voice_over</span>Вызвать</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Сдача, индивидуальный режим.</b> Один «на сдаче» с опциональным результатом; действия вызванного — три равные кнопки в ряд; вызов следующего — крупная кнопка; вызов конкретного — в строке списка.</figcaption>
+    </div>
+
+    <!-- dark mobile: ответственный -->
+    <div class="frame-block rise-2">
+      <div class="phone" data-theme="dark">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="right"><span class="ms" style="font-size:15px">signal_cellular_alt</span><span class="ms" style="font-size:15px">wifi</span><span class="ms" style="font-size:15px">battery_full</span></span></div>
+          <div class="appbar">
+            <button class="icon-btn"><span class="ms">menu</span></button>
+            <div class="title">
+              <div class="t-tm">Коллоквиум №1 — пределы</div>
+              <div class="t-bs">Вы ответственный · общая очередь</div>
+            </div>
+            <button class="icon-btn"><span class="ms">notifications</span></button>
+          </div>
+          <div class="body">
+            <div class="resp-card">
+              <div class="t-ts">Управление коллоквиумом</div>
+              <div class="t-bs" style="margin-top:2px">Сдача идёт · окно записи открыто до 23:59</div>
+              <div class="acts3" style="margin-top:10px">
+                <button class="btn btn-outlined"><span class="ms">lock</span>Закрыть окно</button>
+                <button class="btn btn-outlined"><span class="ms">done_all</span>Завершить</button>
+                <button class="btn btn-outlined" style="color:var(--md-error); border-color:var(--md-error)"><span class="ms">event_cancel</span>Отменить</button>
+              </div>
+            </div>
+
+            <div class="work called">
+              <div class="head"><span class="label">Сейчас сдаёт</span><span class="t">с 10:02</span></div>
+              <div class="who">
+                <div class="avatar">ИМ</div>
+                <div>
+                  <div class="n">Иванова Мария Сергеевна</div>
+                  <div class="g">431 группа · у вас</div>
+                </div>
+              </div>
+              <button class="btn btn-filled btn-block"><span class="ms">done_all</span>Завершить приём</button>
+            </div>
+
+            <button class="call-next">
+              <span class="ms">navigation</span>
+              Вызвать следующего
+              <span class="cnt">18</span>
+            </button>
+
+            <div class="list-head">
+              <span class="t-bs">Общая очередь · 18 · все принимающие</span>
+            </div>
+            <div class="scrollable">
+              <div class="q-list">
+                <div class="q-item">
+                  <span class="pos">1</span>
+                  <span class="who"><span class="name">Гаврилова Анна Дмитриевна</span><span class="group">428 группа</span></span>
+                  <button class="call-mini"><span class="ms" style="font-size:14px">record_voice_over</span>Вызвать</button>
+                </div>
+                <div class="q-item">
+                  <span class="pos">2</span>
+                  <span class="who"><span class="name">Кузнецов Артём Игоревич</span><span class="group">431 группа</span></span>
+                  <button class="call-mini"><span class="ms" style="font-size:14px">record_voice_over</span>Вызвать</button>
+                </div>
+                <div class="q-item">
+                  <span class="pos">3</span>
+                  <span class="who"><span class="name">Литвинова Ольга Павловна</span><span class="group">431 группа</span></span>
+                  <span class="chip chip-tertiary" style="height:26px; flex:none"><span class="ms" style="font-size:14px">co_present</span>У Ивановой</span>
+                </div>
+                <div class="q-item">
+                  <span class="pos">4</span>
+                  <span class="who"><span class="name">Мельников Даниил Олегович</span><span class="group">427 группа</span></span>
+                  <button class="call-mini"><span class="ms" style="font-size:14px">record_voice_over</span>Вызвать</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Ответственный, тёмная тема, общая очередь.</b> Управление — тремя равными кнопками; статус чужой приёма виден в списке чипом «у Ивановой».</figcaption>
+    </div>
+  </div>
+
+  <!-- Desktop -->
+  <div class="frame-block rise-2" style="margin-top:56px">
+    <div class="desktop">
+      <div class="browser">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="url"><span class="ms" style="font-size:14px">lock</span>tsuqueue.example.ru/assessments/128/panel</span>
+      </div>
+      <div class="d-body">
+        <div class="d-left">
+          <div class="work now" style="margin:0">
+            <div class="head"><span class="label">Сейчас сдаёт</span><span class="t">с 10:02</span></div>
+            <div class="who">
+              <div class="avatar">ИМ</div>
+              <div><div class="n">Иванова М. С.</div><div class="g">431 группа</div></div>
+            </div>
+            <div class="seg3">
+              <button class="sbtn on"><span class="ms" style="font-size:15px">check</span>Сдал</button>
+              <button class="sbtn"><span class="ms" style="font-size:15px">close</span>Не сдал</button>
+              <button class="sbtn">Без отметки</button>
+            </div>
+            <button class="btn btn-filled btn-block"><span class="ms">done_all</span>Завершить приём</button>
+          </div>
+          <div class="work called" style="margin:0">
+            <div class="head"><span class="label">Вызван</span><span class="t">10:06</span></div>
+            <div class="who">
+              <div class="avatar">ВС</div>
+              <div><div class="n">Волков С. А.</div><div class="g">427 группа</div></div>
+            </div>
+            <div class="acts3">
+              <button class="btn btn-filled"><span class="ms">play_arrow</span>Начать</button>
+              <button class="btn btn-outlined"><span class="ms">skip_next</span>Пропустить</button>
+              <button class="btn btn-text" style="color:var(--md-on-primary-container)">Неявка</button>
+            </div>
+          </div>
+          <button class="call-next" style="margin:0">
+            <span class="ms">navigation</span>Вызвать следующего<span class="cnt">23</span>
+          </button>
+          <div class="resp-card" style="margin:0">
+            <div class="t-ts">Управление коллоквиумом</div>
+            <div class="acts3" style="margin-top:10px">
+              <button class="btn btn-outlined"><span class="ms">lock</span>Закрыть окно</button>
+              <button class="btn btn-outlined"><span class="ms">done_all</span>Завершить</button>
+              <button class="btn btn-outlined" style="color:var(--md-error); border-color:var(--md-error)"><span class="ms">event_cancel</span>Отменить</button>
+            </div>
+          </div>
+        </div>
+        <div class="d-right">
+          <div class="list-head" style="padding:4px 12px 0">
+            <span class="t-bs">Ожидают · 23 · вызывайте любого</span>
+            <span class="t-bs">обновлено сейчас</span>
+          </div>
+          <div class="card d-queue">
+            <div class="q-list">
+              <div class="q-item"><span class="pos">1</span><span class="who"><span class="name">Гаврилова Анна Дмитриевна</span><span class="group">428 группа</span></span><button class="call-mini"><span class="ms" style="font-size:14px">record_voice_over</span>Вызвать</button></div>
+              <div class="q-item"><span class="pos">2</span><span class="who"><span class="name">Кузнецов Артём Игоревич</span><span class="group">431 группа</span></span><button class="call-mini"><span class="ms" style="font-size:14px">record_voice_over</span>Вызвать</button></div>
+              <div class="q-item"><span class="pos">3</span><span class="who"><span class="name">Литвинова Ольга Павловна</span><span class="group">431 группа</span></span><button class="call-mini"><span class="ms" style="font-size:14px">record_voice_over</span>Вызвать</button></div>
+              <div class="q-item"><span class="pos">4</span><span class="who"><span class="name">Мельников Даниил Олегович</span><span class="group">427 группа</span></span><button class="call-mini"><span class="ms" style="font-size:14px">record_voice_over</span>Вызвать</button></div>
+              <div class="q-item"><span class="pos">5</span><span class="who"><span class="name">Осипова Виктория Львовна</span><span class="group">428 группа</span></span><button class="call-mini"><span class="ms" style="font-size:14px">record_voice_over</span>Вызвать</button></div>
+              <div class="q-item"><span class="pos">6</span><span class="who"><span class="name">Тарасов Максим Юрьевич</span><span class="group">427 группа</span></span><button class="call-mini"><span class="ms" style="font-size:14px">record_voice_over</span>Вызвать</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Десктоп преподавателя.</b> Слева — сцена (сейчас сдаёт, вызванный, вызов следующего, управление), справа очередь без внутреннего скролла — список натуральной высоты, прокрутка всей страницы.</figcaption>
+  </div>
+</div>
+</body>
+</html>

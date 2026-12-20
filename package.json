@@ -1,0 +1,23 @@
+{
+  "name": "tsuqueue",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:api": "npm run dev -w apps/backend",
+    "dev:web": "npm run dev -w apps/frontend",
+    "build": "npm run build -w packages/shared && npm run generate -w apps/backend && npm run build -w apps/backend && npm run build -w apps/frontend",
+    "test": "npm run test --workspaces --if-present",
+    "test:integration": "npm run build -w packages/shared && npm run test:integration -w apps/backend",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run migrate -w apps/backend"
+  }
+}

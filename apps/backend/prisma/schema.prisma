@@ -1,0 +1,304 @@
+// TSUQueue — схема данных (docs/DATA_MODEL.md, согласовано 2026-12-10).
+// Частичные уникальные индексы Prisma не выражает; они добавляются
+// в миграцию вручную (см. комментарий в конце файла).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SubjectRole {
+  RESPONSIBLE
+  TEACHER
+  STUDENT
+}
+
+enum AssessmentMode {
+  COMMON
+  INDIVIDUAL
+}
+
+enum AssessmentStatus {
+  DRAFT
+  AWAITING
+  OPEN
+  CLOSED
+  RUNNING
+  FINISHED
+  CANCELLED
+}
+
+enum QueueEntryStatus {
+  WAITING
+  CALLED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum EntryResult {
+  PASSED
+  FAILED
+}
+
+enum SwapRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  fullName     String
+  passwordHash String?
+  isAdmin      Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  activatedAt  DateTime?
+  teacherRegisteredAt DateTime?
+
+  sessions          Session[]
+  subjectMembers    SubjectMember[]
+  sessionTeachers   SessionTeacher[]
+  createdAssessments Assessment[] @relation("AssessmentCreator")
+  teachingEntries   QueueEntry[]  @relation("EntryCalledBy")
+  assignedEntries   QueueEntry[]  @relation("EntryTeacher")
+  entries           QueueEntry[]  @relation("EntryOwner")
+  notifications     Notification[]
+  pushSubscriptions PushSubscription[]
+  auditLogs         AuditLog[]
+  notificationSettings NotificationSettings?
+
+  @@index([email])
+}
+
+// Приглашение: одноразовая ссылка активации (72 ч). subjectId NULL —
+// приглашение преподавателя от администратора.
+model Invitation {
+  id        String      @id @default(uuid())
+  email     String
+  subjectId String?
+  role      SubjectRole // STUDENT | TEACHER
+  tokenHash String      @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime    @default(now())
+
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([email, subjectId])
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  userAgent String?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pushSubscriptions PushSubscription[]
+
+  @@index([userId])
+}
+
+model Subject {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  createdAt   DateTime @default(now())
+
+  members     SubjectMember[]
+  invitations Invitation[]
+  assessments Assessment[]
+
+  @@index([title])
+}
+
+model SubjectMember {
+  id        String   @id @default(uuid())
+  subjectId String
+  userId    String
+  role      SubjectRole
+  groupName String?  @map("group") // только для студентов (№6: ФИО + группа)
+  createdAt DateTime @default(now())
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([subjectId, userId]) // одна роль на предмет, запрет совмещения
+  @@index([subjectId, role])
+}
+
+model Assessment {
+  id          String           @id @default(uuid())
+  subjectId   String
+  title       String
+  description String?
+  mode        AssessmentMode
+  windowStart DateTime
+  windowEnd   DateTime
+  examStart   DateTime
+  windowClosedAt DateTime?
+  startedAt DateTime?
+  registrationCounter Int @default(0)
+  windowOpenedAt DateTime?
+  status      AssessmentStatus @default(DRAFT)
+  createdById String
+  createdAt   DateTime         @default(now())
+
+  subject    Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  createdBy  User           @relation("AssessmentCreator", fields: [createdById], references: [id])
+  teachers   SessionTeacher[]
+  entries    QueueEntry[]
+  swapRequests SwapRequest[]
+
+  @@index([subjectId, status])
+  @@index([status, windowStart])
+  @@index([status, windowEnd])
+  @@index([status, examStart])
+}
+
+model SessionTeacher {
+  id          String @id @default(uuid())
+  assessmentId String
+  userId      String
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([assessmentId, userId])
+}
+
+// queueKey: 'common' | 'teacher:<userId>' | NULL (подвешенная запись).
+// position актуален только для WAITING.
+model QueueEntry {
+  id               String           @id @default(uuid())
+  assessmentId     String
+  userId           String
+  teacherId        String?
+  queueKey         String?
+  status           QueueEntryStatus @default(WAITING)
+  position         Int?
+  originalPosition Int
+  savedPosition    Int?
+  result           EntryResult?
+  calledById       String?
+  calledAt         DateTime?
+  createdAt        DateTime         @default(now())
+  resolvedAt       DateTime?
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  user       User       @relation("EntryOwner", fields: [userId], references: [id], onDelete: Cascade)
+  teacher    User?      @relation("EntryTeacher", fields: [teacherId], references: [id])
+  calledBy   User?      @relation("EntryCalledBy", fields: [calledById], references: [id])
+  outgoingSwapRequests SwapRequest[] @relation("SwapRequester")
+  incomingSwapRequests SwapRequest[] @relation("SwapTarget")
+
+  @@index([assessmentId, queueKey, status])
+  @@index([assessmentId, userId, status])
+  @@index([teacherId, status])
+}
+
+model SwapRequest {
+  id              String            @id @default(uuid())
+  assessmentId    String
+  requesterEntryId String
+  targetEntryId   String
+  status          SwapRequestStatus @default(PENDING)
+  createdAt       DateTime          @default(now())
+  resolvedAt      DateTime?
+
+  assessment    Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  requesterEntry QueueEntry @relation("SwapRequester", fields: [requesterEntryId], references: [id], onDelete: Cascade)
+  targetEntry    QueueEntry @relation("SwapTarget", fields: [targetEntryId], references: [id], onDelete: Cascade)
+
+  @@index([targetEntryId, status])
+  @@index([requesterEntryId, status])
+}
+
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String
+  type      String
+  payload   Json
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  dedupeKey String? @unique
+  deliveries PushDelivery[]
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
+
+model PushSubscription {
+  id        String   @id @default(uuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+  sessionId String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session Session? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  deliveries PushDelivery[]
+}
+
+model NotificationSettings {
+  userId String @id
+  opening Boolean @default(true)
+  approaching Boolean @default(true)
+  swap Boolean @default(true)
+  statuses Boolean @default(true)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PushDelivery {
+  notificationId String
+  subscriptionId String
+  status String @default("attempted")
+  createdAt DateTime @default(now())
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  subscription PushSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  @@id([notificationId, subscriptionId])
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  actorUserId String?
+  action      String
+  entityType  String
+  entityId    String
+  before      Json?
+  after       Json?
+  createdAt   DateTime @default(now())
+
+  actor User? @relation(fields: [actorUserId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+// Частичные уникальные индексы — добавить в первую миграцию вручную:
+//
+//   CREATE UNIQUE INDEX queue_entry_active_unique
+//     ON "QueueEntry"(assessment_id, user_id)
+//     WHERE status IN ('WAITING', 'CALLED', 'IN_PROGRESS');
+//
+//   CREATE UNIQUE INDEX queue_entry_position_unique
+//     ON "QueueEntry"(assessment_id, queue_key, position)
+//     WHERE status = 'WAITING';
+//
+//   CREATE UNIQUE INDEX swap_request_pending_unique
+//     ON "SwapRequest"(requester_entry_id)
+//     WHERE status = 'PENDING';

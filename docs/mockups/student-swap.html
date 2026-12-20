@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>TSUQueue — обмен местами</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  .body { display: flex; flex-direction: column; height: 100%; }
+  .appbar .seg { margin: 0 16px; }
+  .tabs { display: flex; gap: 0; margin: 4px 16px 0; border-bottom: 1px solid var(--md-outline-variant); }
+  .tab {
+    flex: 1; padding: 12px 0 10px; text-align: center;
+    font-family: inherit; font-size: 13.5px; font-weight: 600;
+    background: none; border: none; color: var(--md-on-surface-variant);
+    cursor: pointer; position: relative; transition: color .2s;
+  }
+  .tab.active { color: var(--md-primary); }
+  .tab.active::after {
+    content: ''; position: absolute; left: 24%; right: 24%; bottom: -1px; height: 3px;
+    border-radius: 3px 3px 0 0; background: var(--md-primary);
+  }
+  .tab .count { margin-left: 6px; }
+
+  .req-card {
+    margin: 14px 16px 0; padding: 16px; border-radius: 18px;
+    background: var(--md-surface); border: 1px solid var(--md-outline-variant);
+    box-shadow: var(--shadow-1);
+    display: flex; gap: 14px; align-items: center;
+  }
+  .req-card .avatar {
+    width: 46px; height: 46px; border-radius: 50%; flex: none;
+    background: var(--md-secondary-container); color: var(--md-on-secondary-container);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700;
+  }
+  .req-card .info { flex: 1; min-width: 0; }
+  .req-card .info .n { font-size: 14.5px; font-weight: 600; display: block; }
+  .req-card .info .d { font-size: 12.5px; color: var(--md-on-surface-variant); margin-top: 2px; line-height: 17px; display: block; }
+  .req-card .acts { display: flex; gap: 6px; margin-top: 10px; }
+  .req-card .acts .btn { height: 38px; padding: 0 16px; font-size: 13px; }
+  .req-card.out { background: var(--md-surface-variant); box-shadow: none; }
+
+  .hint {
+    margin: 12px 20px 4px; font-size: 12.5px; line-height: 17px;
+    color: var(--md-on-surface-variant);
+  }
+  .swap-row { position: relative; }
+  .swap-row .pos { transition: background .2s; }
+  .swap-row:hover .pos { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+  .swap-offer {
+    margin-left: auto; height: 30px; padding: 0 12px; border-radius: 15px;
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--md-primary-container); color: var(--md-on-primary-container);
+    font-size: 11.5px; font-weight: 700; border: none; font-family: inherit; cursor: pointer;
+  }
+  .legend {
+    margin: auto 16px 14px; padding: 12px 14px; border-radius: 14px;
+    background: color-mix(in srgb, var(--md-tertiary-container) 60%, transparent);
+    color: var(--md-on-tertiary-container);
+    font-size: 12px; line-height: 17px;
+    display: flex; gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-head rise">
+    <span class="eyebrow">Экран 03 · студент</span>
+    <h1 class="sheet-title">Обмен местами</h1>
+    <p class="sheet-sub">Входящие и исходящие запросы; выбор партнёра — прямо из списка очереди.
+    Правила: обмен только внутри своей очереди и только между ожидающими; принятие атомарно меняет две позиции.</p>
+  </div>
+
+  <div class="row">
+    <!-- light: incoming + pick -->
+    <div class="frame-block rise-1">
+      <div class="phone">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="right"><span class="ms" style="font-size:15px">signal_cellular_alt</span><span class="ms" style="font-size:15px">wifi</span><span class="ms" style="font-size:15px">battery_full</span></span></div>
+          <div class="appbar">
+            <button class="icon-btn"><span class="ms">arrow_back</span></button>
+            <div class="title"><div class="t-tm">Обмен местами</div></div>
+            <button class="icon-btn"><span class="ms">help</span></button>
+          </div>
+          <div class="body">
+            <div class="tabs">
+              <button class="tab active">Входящие <span class="count">1</span></button>
+              <button class="tab">Исходящие</button>
+            </div>
+
+            <div class="req-card">
+              <div class="avatar">ВС</div>
+              <div class="info">
+                <div class="n">Волков Степан Андреевич</div>
+                <div class="d">Предлагает обмен: вы 3-й ⇄ он 2-й · у Петрова И. П.</div>
+                <div class="acts">
+                  <button class="btn btn-filled"><span class="ms" style="font-size:18px">check</span>Принять</button>
+                  <button class="btn btn-outlined">Отклонить</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="hint">Предложите обмен любому ожидающему в вашей очереди — нажав на строку:</div>
+            <div class="scrollable">
+              <div class="q-list">
+                <div class="q-item swap-row">
+                  <span class="pos">1</span>
+                  <span class="who"><span class="name">Иванова Мария Сергеевна</span><span class="group">431 группа</span></span>
+                  <button class="swap-offer"><span class="ms" style="font-size:14px">swap_horiz</span>Обмен</button>
+                </div>
+                <div class="q-item swap-row">
+                  <span class="pos">2</span>
+                  <span class="who"><span class="name">Волков Степан Андреевич</span><span class="group">427 группа</span></span>
+                  <button class="swap-offer"><span class="ms" style="font-size:14px">swap_horiz</span>Обмен</button>
+                </div>
+                <div class="q-item me">
+                  <span class="pos">3</span>
+                  <span class="who"><span class="name">Кузнецов Артём Игоревич — вы</span><span class="group">431 группа</span></span>
+                </div>
+                <div class="q-item">
+                  <span class="pos">4</span>
+                  <span class="who"><span class="name">Гаврилова Анна Дмитриевна</span><span class="group">428 группа</span></span>
+                  <button class="swap-offer"><span class="ms" style="font-size:14px">swap_horiz</span>Обмен</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="legend"><span class="ms" style="font-size:16px">info</span>Запрос живёт до ответа. Если позиция любой из сторон изменится (вызов, переход, другой обмен) — запрос отменится автоматически.</div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Входящие + выбор партнёра.</b> Одна карточка запроса сверху, ниже — своя очередь с быстрым предложением обмена. Легенда объясняет автоинвалидацию.</figcaption>
+    </div>
+
+    <!-- dark: outgoing -->
+    <div class="frame-block rise-2">
+      <div class="phone" data-theme="dark">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="right"><span class="ms" style="font-size:15px">signal_cellular_alt</span><span class="ms" style="font-size:15px">wifi</span><span class="ms" style="font-size:15px">battery_full</span></span></div>
+          <div class="appbar">
+            <button class="icon-btn"><span class="ms">arrow_back</span></button>
+            <div class="title"><div class="t-tm">Обмен местами</div></div>
+            <button class="icon-btn"><span class="ms">help</span></button>
+          </div>
+          <div class="body">
+            <div class="tabs">
+              <button class="tab">Входящие</button>
+              <button class="tab active">Исходящие <span class="count">1</span></button>
+            </div>
+
+            <div class="req-card out">
+              <div class="avatar" style="background:var(--md-tertiary-container); color:var(--md-on-tertiary-container)">ГД</div>
+              <div class="info">
+                <div class="n">Гаврилова Анна Дмитриевна</div>
+                <div class="d">Ваш запрос: вы 3-й ⇄ она 4-я · ожидает ответа</div>
+                <div class="acts">
+                  <button class="btn btn-outlined"><span class="ms" style="font-size:18px">close</span>Отменить запрос</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="req-card out" style="opacity:.6">
+              <div class="avatar" style="background:var(--md-surface-variant); color:var(--md-on-surface-variant)">ИМ</div>
+              <div class="info">
+                <div class="n">Иванова Мария Сергеевна</div>
+                <div class="d">Отклонено · 09:58</div>
+              </div>
+            </div>
+
+            <div class="req-card out" style="opacity:.6">
+              <div class="avatar" style="background:var(--md-surface-variant); color:var(--md-on-surface-variant)">ЛП</div>
+              <div class="info">
+                <div class="n">Литвинова Ольга Павловна</div>
+                <div class="d">Отменён: её позиция изменилась · 10:04</div>
+              </div>
+            </div>
+
+            <div class="legend"><span class="ms" style="font-size:16px">info</span>Активный запрос — один. Пока он ожидает ответа, новый отправить нельзя (механика SwapRequest).</div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Исходящие, тёмная тема.</b> Активный запрос с отменой; история — отклонённые и автоинвалидированные с человекочитаемой причиной.</figcaption>
+    </div>
+  </div>
+</div>
+</body>
+</html>

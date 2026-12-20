@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>TSUQueue — создание коллоквиума</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  .body { display: flex; flex-direction: column; height: 100%; }
+  .form { display: flex; flex-direction: column; gap: 16px; padding: 6px 20px 20px; }
+
+  .stepper { display: flex; gap: 6px; padding: 8px 20px 2px; }
+  .step { flex: 1; height: 4px; border-radius: 2px; background: var(--md-surface-variant); }
+  .step.on { background: var(--md-primary); }
+
+  .seg-title { font-size: 12px; font-weight: 600; color: var(--md-on-surface-variant); padding-left: 4px; margin-top: 4px; }
+  .mode-card {
+    border: 1.5px solid var(--md-outline-variant); border-radius: 16px;
+    padding: 14px 16px; cursor: pointer; transition: border-color .2s, background .2s;
+    display: flex; gap: 12px; align-items: flex-start; background: var(--md-surface);
+  }
+  .mode-card .ms { font-size: 22px; color: var(--md-primary); margin-top: 2px; }
+  .mode-card.on { border-color: var(--md-primary); background: color-mix(in srgb, var(--md-primary-container) 35%, var(--md-surface)); }
+  .mode-card .t { font-size: 14.5px; font-weight: 600; }
+  .mode-card .d { font-size: 12.5px; color: var(--md-on-surface-variant); line-height: 17px; margin-top: 2px; }
+
+  .teacher-pick { display: flex; flex-direction: column; gap: 8px; }
+  .tp-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 14px;
+    border: 1.5px solid var(--md-outline-variant);
+    cursor: pointer; transition: border-color .2s, background .2s;
+  }
+  .tp-row .cb {
+    width: 22px; height: 22px; border-radius: 7px; flex: none;
+    border: 2px solid var(--md-outline);
+    display: flex; align-items: center; justify-content: center; color: transparent;
+    transition: all .15s;
+  }
+  .tp-row.on { border-color: var(--md-primary); }
+  .tp-row.on .cb { background: var(--md-primary); border-color: var(--md-primary); color: var(--md-on-primary); }
+  .tp-row .cb .ms { font-size: 16px; }
+  .tp-row .who { flex: 1; }
+  .tp-row .who .n { font-size: 14px; font-weight: 600; display: block; }
+  .tp-row .who .g { font-size: 12px; color: var(--md-on-surface-variant); display: block; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sticky-actions {
+    position: sticky; bottom: 0; margin-top: auto;
+    padding: 14px 20px 18px;
+    background: linear-gradient(transparent, var(--md-surface) 30%);
+    display: flex; gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-head rise">
+    <span class="eyebrow">Экран 05 · ответственный</span>
+    <h1 class="sheet-title">Создание коллоквиума</h1>
+    <p class="sheet-sub">Один экран, черновик сохраняется: основное, окно записи (открытие/закрытие, может пересекаться со сдачей),
+    режим очереди и принимающие. Публикация — отдельное явное действие: до неё студенты ничего не видят.</p>
+  </div>
+
+  <div class="row">
+    <div class="frame-block rise-1">
+      <div class="phone">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="right"><span class="ms" style="font-size:15px">signal_cellular_alt</span><span class="ms" style="font-size:15px">wifi</span><span class="ms" style="font-size:15px">battery_full</span></span></div>
+          <div class="appbar">
+            <button class="icon-btn"><span class="ms">close</span></button>
+            <div class="title"><div class="t-tm">Новый коллоквиум</div><div class="t-bs">Математический анализ · черновик</div></div>
+            <button class="icon-btn"><span class="ms">save</span></button>
+          </div>
+          <div class="body">
+            <div class="stepper"><span class="step on"></span><span class="step on"></span><span class="step"></span></div>
+            <div class="scrollable">
+              <div class="form">
+                <div class="field">
+                  <label>Название</label>
+                  <input value="Коллоквиум №1 — пределы">
+                </div>
+                <div class="field">
+                  <label>Описание (необязательно)</label>
+                  <textarea rows="2" placeholder="Разделы и правила сдачи…">Пределы, непрерывность, замечательные пределы. Один вопрос теории + одна задача.</textarea>
+                </div>
+
+                <div class="seg-title">Окно записи</div>
+                <div class="two">
+                  <div class="field"><label>Открытие</label><input value="10 дек, 08:00"></div>
+                  <div class="field"><label>Закрытие</label><input value="11 дек, 23:59"></div>
+                </div>
+                <div class="field"><label>Начало сдачи</label><input value="12 дек, 10:00"></div>
+
+                <div class="seg-title">Режим очереди</div>
+                <div class="mode-card on">
+                  <span class="ms">call_split</span>
+                  <div>
+                    <div class="t">Индивидуальные очереди</div>
+                    <div class="d">Студент выбирает преподавателя; смена преподавателя — в конец новой очереди</div>
+                  </div>
+                </div>
+                <div class="mode-card">
+                  <span class="ms">groups</span>
+                  <div>
+                    <div class="t">Общая очередь</div>
+                    <div class="d">Свободный преподаватель вызывает следующего в порядке записи</div>
+                  </div>
+                </div>
+
+                <div class="seg-title">Принимающие</div>
+                <div class="teacher-pick">
+                  <div class="tp-row on">
+                    <span class="cb"><span class="ms">check</span></span>
+                    <span class="who"><span class="n">Иванов Алексей Алексеевич</span><span class="g">ответственный</span></span>
+                  </div>
+                  <div class="tp-row on">
+                    <span class="cb"><span class="ms">check</span></span>
+                    <span class="who"><span class="n">Петров Игорь Петрович</span><span class="g">преподаватель</span></span>
+                  </div>
+                  <div class="tp-row">
+                    <span class="cb"><span class="ms">check</span></span>
+                    <span class="who"><span class="n">Смирнов Кирилл Николаевич</span><span class="g">преподаватель</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="sticky-actions">
+              <button class="btn btn-outlined" style="flex:1">Сохранить черновик</button>
+              <button class="btn btn-filled" style="flex:1.4">Опубликовать</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Создание, светлый телефон.</b> Черновик невидим студентам; окно записи может закрываться после начала сдачи — это осознанный выбор ответственного, без лишних предупреждений.</figcaption>
+    </div>
+
+    <div class="frame-block rise-2">
+      <div class="phone" data-theme="dark">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="right"><span class="ms" style="font-size:15px">signal_cellular_alt</span><span class="ms" style="font-size:15px">wifi</span><span class="ms" style="font-size:15px">battery_full</span></span></div>
+          <div class="appbar">
+            <button class="icon-btn"><span class="ms">close</span></button>
+            <div class="title"><div class="t-tm">Новый коллоквиум</div><div class="t-bs">Математический анализ · черновик</div></div>
+            <button class="icon-btn"><span class="ms">save</span></button>
+          </div>
+          <div class="body">
+            <div style="margin:8px 16px 0; display:flex; gap:10px; align-items:center; padding:10px 14px; border-radius:12px; background:var(--md-error-container); color:var(--md-on-error-container); font-size:13px; line-height:18px; font-weight:500">
+              <span class="ms" style="font-size:18px">error</span>
+              После публикации режим очереди нельзя сменить — только отменить и создать заново
+            </div>
+            <div class="scrollable">
+              <div class="form" style="padding-top:16px">
+                <div class="mode-card on">
+                  <span class="ms">groups</span>
+                  <div>
+                    <div class="t">Общая очередь</div>
+                    <div class="d">Свободный преподаватель вызывает следующего в порядке записи</div>
+                  </div>
+                </div>
+                <div class="seg-title">Принимающие · выбрано 2</div>
+                <div class="teacher-pick">
+                  <div class="tp-row on">
+                    <span class="cb"><span class="ms">check</span></span>
+                    <span class="who"><span class="n">Иванов Алексей Алексеевич</span><span class="g">ответственный</span></span>
+                  </div>
+                  <div class="tp-row on">
+                    <span class="cb"><span class="ms">check</span></span>
+                    <span class="who"><span class="n">Петров Игорь Петрович</span><span class="g">преподаватель</span></span>
+                  </div>
+                </div>
+                <div class="card" style="padding:14px 16px; border-style:dashed; box-shadow:none">
+                  <div class="t-ts" style="margin-bottom:6px">Публикация</div>
+                  <div class="t-bs" style="color:var(--md-on-surface-variant); line-height:17px">
+                    Студенты увидят коллоквиум после публикации. Окно откроется автоматически 10 дек в 08:00 — push «открылась запись» уйдёт всем участникам предмета.
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="sticky-actions">
+              <button class="btn btn-outlined" style="flex:1">Сохранить черновик</button>
+              <button class="btn btn-filled" style="flex:1.4">Опубликовать</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Тёмная тема, шаг режима.</b> Предупреждение о необратимости выбора режима показано до действия, встроенным блоком — не диалогом.</figcaption>
+    </div>
+  </div>
+</div>
+</body>
+</html>

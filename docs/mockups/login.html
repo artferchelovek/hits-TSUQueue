@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>TSUQueue — вход</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  .login-body {
+    display: flex; flex-direction: column;
+    padding: 0 28px; height: 100%;
+    gap: 0;
+  }
+  .brand { margin: 36px 0 8px; display: flex; align-items: center; gap: 12px; }
+  .brand .mark {
+    width: 52px; height: 52px; border-radius: 16px;
+    background: var(--md-primary); color: var(--md-on-primary);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-2);
+  }
+  .brand .mark .ms { font-size: 28px; }
+  .hello { margin-top: 28px; }
+  .hello .t-hs { letter-spacing: -.02em; }
+  .hello p { margin-top: 6px; color: var(--md-on-surface-variant); font-size: 14px; line-height: 20px; }
+  form { margin-top: 28px; display: flex; flex-direction: column; gap: 18px; }
+  .bottom-note {
+    margin-top: auto; padding: 20px 0 26px; text-align: center;
+    font-size: 12.5px; color: var(--md-on-surface-variant); line-height: 18px;
+  }
+  .bottom-note a { color: var(--md-primary); font-weight: 600; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-head rise">
+    <span class="eyebrow">Экран 01 · студент</span>
+    <h1 class="sheet-title">Вход</h1>
+    <p class="sheet-sub">Логин по email и паролю. Активация первого входа — по одноразовой ссылке из письма (72 часа), форма установки пароля показана рядом.</p>
+  </div>
+
+  <div class="row">
+    <div class="frame-block rise-1">
+      <div class="phone">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="right"><span class="ms" style="font-size:15px">signal_cellular_alt</span><span class="ms" style="font-size:15px">wifi</span><span class="ms" style="font-size:15px">battery_full</span></span></div>
+          <div class="login-body">
+            <div class="brand">
+              <div class="mark"><span class="ms">format_list_numbered</span></div>
+              <div>
+                <div class="t-tm">TSUQueue</div>
+                <div class="t-bs" style="color:var(--md-on-surface-variant)">очереди на коллоквиумы</div>
+              </div>
+            </div>
+            <div class="hello">
+              <div class="t-hs">Вход</div>
+              <p>Используйте email, указанный в форме записи на предмет.</p>
+            </div>
+            <form>
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" type="email" placeholder="ivanov@stud.tsu.ru" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="pass">Пароль</label>
+                <input id="pass" type="password" placeholder="••••••••">
+              </div>
+              <button type="button" class="btn btn-filled btn-block">Войти</button>
+            </form>
+            <div class="bottom-note">Нет аккаунта? Он создаётся по приглашению<br>от организатора предмета.<br><a href="#">Не пришло письмо со ссылкой</a></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Вход.</b> Минимальный экран: только логин и пароль, путь восстановления — через переотправку приглашения администратором или ответственным.</figcaption>
+    </div>
+
+    <div class="frame-block rise-2">
+      <div class="phone" data-theme="dark">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="right"><span class="ms" style="font-size:15px">signal_cellular_alt</span><span class="ms" style="font-size:15px">wifi</span><span class="ms" style="font-size:15px">battery_full</span></span></div>
+          <div class="login-body">
+            <div class="brand">
+              <div class="mark"><span class="ms">format_list_numbered</span></div>
+              <div>
+                <div class="t-tm">TSUQueue</div>
+                <div class="t-bs" style="color:var(--md-on-surface-variant)">очереди на коллоквиумы</div>
+              </div>
+            </div>
+            <div class="hello">
+              <div class="t-hs">Активация аккаунта</div>
+              <p>Придумайте пароль для входа. Ссылка действует 72 часа с момента письма.</p>
+            </div>
+            <form>
+              <div class="field">
+                <label>Новый пароль</label>
+                <input type="password" placeholder="минимум 8 символов">
+              </div>
+              <div class="field">
+                <label>Повторите пароль</label>
+                <input type="password" placeholder="••••••••">
+              </div>
+              <button type="button" class="btn btn-filled btn-block">Установить пароль</button>
+            </form>
+            <div class="bottom-note">Ссылка устарела? Попросите переотправить<br>письмо у организатора предмета.</div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Активация, тёмная тема.</b> Демонстрация dark-режима на том же layout: контейнеры и поля принимают тёмные токены автоматически.</figcaption>
+    </div>
+  </div>
+</div>
+</body>
+</html>

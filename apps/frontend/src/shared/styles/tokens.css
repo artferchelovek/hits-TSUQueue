@@ -1,0 +1,77 @@
+/* TSUQueue — M3 tokens (mockup preview).
+   Источник seed: #0072BC (tsu.ru). Значения приближены вручную;
+   финальный экспорт — Material Theme Builder при реализации. */
+
+:root {
+  /* Light */
+  --md-primary: #006497;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #CBE7FF;
+  --md-on-primary-container: #001E31;
+  --md-secondary: #50606E;
+  --md-on-secondary: #ffffff;
+  --md-secondary-container: #D3E4F4;
+  --md-on-secondary-container: #0D1D29;
+  --md-tertiary: #00687A;
+  --md-on-tertiary: #ffffff;
+  --md-tertiary-container: #B2EBFF;
+  --md-on-tertiary-container: #001F28;
+  --md-error: #BA1A1A;
+  --md-on-error: #ffffff;
+  --md-error-container: #FFDAD6;
+  --md-on-error-container: #410002;
+  --md-surface: #F8F9FC;
+  --md-on-surface: #191C20;
+  --md-surface-variant: #DEE3EA;
+  --md-on-surface-variant: #42474D;
+  --md-outline: #72787F;
+  --md-outline-variant: #C2C7CE;
+  --md-inverse-surface: #2D3135;
+  --md-inverse-on-surface: #F0F0F3;
+  --md-scrim: rgba(0, 0, 0, 0.4);
+
+  /* Elevation */
+  --shadow-1: 0 1px 2px rgba(0, 30, 60, .08), 0 1px 3px 1px rgba(0, 30, 60, .06);
+  --shadow-2: 0 2px 6px 2px rgba(0, 30, 60, .08), 0 1px 2px rgba(0, 30, 60, .1);
+  --shadow-3: 0 12px 32px -8px rgba(0, 30, 60, .25);
+
+  /* Shape */
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 28px;
+  --r-full: 999px;
+}
+
+[data-theme='dark'] {
+  --md-primary: #93CCFF;
+  --md-on-primary: #003350;
+  --md-primary-container: #004B72;
+  --md-on-primary-container: #CBE7FF;
+  --md-secondary: #B8C8D7;
+  --md-on-secondary: #22323F;
+  --md-secondary-container: #384956;
+  --md-on-secondary-container: #D3E4F4;
+  --md-tertiary: #5DD0F0;
+  --md-on-tertiary: #003540;
+  --md-tertiary-container: #004E59;
+  --md-on-tertiary-container: #B2EBFF;
+  --md-error: #FFB4AB;
+  --md-on-error: #690005;
+  --md-error-container: #93000A;
+  --md-on-error-container: #FFDAD6;
+  --md-surface: #101418;
+  --md-on-surface: #E0E2E8;
+  --md-surface-variant: #42474D;
+  --md-on-surface-variant: #C2C7CE;
+  --md-outline: #8C9299;
+  --md-outline-variant: #42474D;
+  --md-inverse-surface: #E0E2E8;
+  --md-inverse-on-surface: #2D3135;
+  --md-scrim: rgba(0, 0, 0, 0.6);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .5);
+  --shadow-2: 0 2px 6px 2px rgba(0, 0, 0, .45);
+  --shadow-3: 0 12px 32px -8px rgba(0, 0, 0, .7);
+}

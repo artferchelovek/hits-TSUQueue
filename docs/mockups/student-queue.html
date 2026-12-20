@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>TSUQueue — очередь студента</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  .body { display: flex; flex-direction: column; height: 100%; }
+
+  .notice {
+    margin: 8px 16px 0; display: flex; gap: 10px; align-items: center;
+    padding: 10px 14px; border-radius: 12px;
+    background: var(--md-tertiary-container); color: var(--md-on-tertiary-container);
+    font-size: 13px; line-height: 18px; font-weight: 500;
+  }
+  .notice .ms { font-size: 18px; flex: none; }
+
+  .hero {
+    margin: 10px 16px 0; padding: 18px 20px 16px;
+    border-radius: 20px; position: relative; overflow: hidden;
+    background: var(--md-secondary-container); color: var(--md-on-secondary-container);
+    box-shadow: var(--shadow-1);
+  }
+  .hero .state { display: flex; justify-content: space-between; align-items: center; }
+  .hero .num { display: flex; align-items: baseline; gap: 10px; margin: 10px 0 2px; }
+  .hero .num .n { font-size: 56px; line-height: 60px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .hero .num .of { font-size: 15px; font-weight: 500; opacity: .8; }
+  .hero .who { font-size: 14px; font-weight: 600; }
+  .hero .sub { font-size: 12.5px; opacity: .8; margin-top: 2px; }
+  .hero .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .hero .actions .btn { height: 40px; padding: 0 10px; font-size: 13px; }
+  .hero .actions .btn.wide { grid-column: 1 / -1; }
+  .hero .actions .btn:hover { box-shadow: none; }
+
+  .hero.called { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+  .hero.called .pulse {
+    position: absolute; right: -30px; top: -30px; width: 140px; height: 140px; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--md-primary) 22%, transparent), transparent 70%);
+  }
+  .hero.called .num .n { font-size: 34px; line-height: 40px; }
+
+  .hero.enroll { background: var(--md-surface); border: 1.5px dashed var(--md-outline); box-shadow: none; color: var(--md-on-surface); }
+
+  .seg-wrap { padding: 14px 16px 6px; }
+  .list-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 20px 6px; color: var(--md-on-surface-variant);
+  }
+  .teacher-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600;
+  }
+  .me-actions { display: flex; gap: 2px; }
+
+  .bottom-bar {
+    flex: none; margin: 8px 16px 14px; padding: 8px;
+    border-radius: 28px; background: var(--md-surface-variant);
+    display: flex; justify-content: space-around;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 0; border-radius: 20px;
+    color: var(--md-on-surface-variant); font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: background .2s, color .2s;
+    border: none; background: transparent; font-family: inherit;
+  }
+  .nav-item .ms { font-size: 22px; }
+  .nav-item.active { color: var(--md-on-secondary-container); background: var(--md-secondary-container); }
+  .nav-item.active .ms { font-variation-settings: 'FILL' 1; }
+
+  /* Desktop */
+  .d-body { flex: 1; display: grid; grid-template-columns: 1fr 340px; gap: 24px; padding: 24px 28px; overflow: hidden; }
+  .d-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .d-head { display: flex; align-items: center; gap: 14px; }
+  .d-head .badge { margin-left: auto; }
+  .d-side { display: flex; flex-direction: column; gap: 14px; }
+  .d-card { padding: 20px; }
+  .d-card .t-tm { margin-bottom: 4px; }
+  .d-card p { font-size: 13.5px; line-height: 19px; color: var(--md-on-surface-variant); }
+  .swap-mini { margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--md-surface-variant); }
+  .swap-mini .who { flex: 1; min-width: 0; }
+  .d-teachers { display: flex; gap: 8px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-head rise">
+    <span class="eyebrow">Экран 02 · студент</span>
+    <h1 class="sheet-title">Коллоквиум — очередь</h1>
+    <p class="sheet-sub">Главный экран студента: блок «моя запись» (позиция, действия по статусу — BUSINESS_RULES), очередь с ФИО и группами,
+    сегменты преподавателей в индивидуальном режиме. Состояния: ожидаю · вызван · ещё не записан.</p>
+  </div>
+
+  <div class="row">
+    <!-- 1: waiting, individual -->
+    <div class="frame-block rise-1">
+      <div class="phone">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="right"><span class="ms" style="font-size:15px">signal_cellular_alt</span><span class="ms" style="font-size:15px">wifi</span><span class="ms" style="font-size:15px">battery_full</span></span></div>
+          <div class="appbar">
+            <button class="icon-btn"><span class="ms">arrow_back</span></button>
+            <div class="title">
+              <div class="t-tm">Коллоквиум №1 — пределы</div>
+              <div class="t-bs">Математический анализ · сдача идёт</div>
+            </div>
+            <button class="icon-btn"><span class="ms">notifications</span></button>
+          </div>
+          <div class="body">
+            <div class="notice"><span class="ms">warning</span>До вашей очереди 3 позиции — не уходите далеко</div>
+
+            <div class="hero">
+              <div class="state">
+                <span class="chip"><span class="ms">schedule</span>Ожидает</span>
+                <span class="chip chip-outline">запись 09:32</span>
+              </div>
+              <div class="num"><span class="n">3</span><span class="of">из 5 у Петрова И. П.</span></div>
+              <div class="who">У Петрова И. П.</div>
+              <div class="sub">Аудитория 224 · очередь движется</div>
+              <div class="actions">
+                <button class="btn btn-tonal wide"><span class="ms">swap_vert</span>Сменить преподавателя</button>
+                <button class="btn btn-outlined"><span class="ms">swap_horiz</span>Обмен</button>
+                <button class="btn btn-text" style="color:var(--md-on-secondary-container)">Отменить</button>
+              </div>
+            </div>
+
+            <div class="seg-wrap">
+              <div class="segmented">
+                <button>Иванов <span class="count">2</span></button>
+                <button class="active">Петров <span class="count">5</span></button>
+                <button>Смирнов <span class="count">0</span></button>
+              </div>
+            </div>
+
+            <div class="list-head">
+              <span class="teacher-tag"><span class="ms">person</span>Очередь Петрова И. П.</span>
+              <span class="t-bs">обновлено сейчас</span>
+            </div>
+            <div class="scrollable">
+              <div class="q-list">
+                <div class="q-item">
+                  <span class="pos">1</span>
+                  <span class="who"><span class="name">Иванова Мария Сергеевна</span><span class="group">431 группа</span></span>
+                </div>
+                <div class="q-item">
+                  <span class="pos">2</span>
+                  <span class="who"><span class="name">Волков Степан Андреевич</span><span class="group">427 группа</span></span>
+                </div>
+                <div class="q-item me">
+                  <span class="pos">3</span>
+                  <span class="who"><span class="name">Кузнецов Артём Игоревич — вы</span><span class="group">431 группа</span></span>
+                  <span class="chip chip-primary" style="height:26px"><span class="ms" style="font-size:14px">swap_horiz</span>Предложить</span>
+                </div>
+                <div class="q-item">
+                  <span class="pos">4</span>
+                  <span class="who"><span class="name">Гаврилова Анна Дмитриевна</span><span class="group">428 группа</span></span>
+                </div>
+                <div class="q-item">
+                  <span class="pos">5</span>
+                  <span class="who"><span class="name">Литвинова Ольга Павловна</span><span class="group">431 группа</span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bottom-bar">
+              <button class="nav-item active"><span class="ms">format_list_numbered</span>Очередь</button>
+              <button class="nav-item"><span class="ms">swap_horiz</span>Обмен</button>
+              <button class="nav-item"><span class="ms">notifications</span>Уведомления</button>
+              <button class="nav-item"><span class="ms">history</span>История</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Ожидаю, индивидуальный режим.</b> Позиция крупно, доступные действия: смена преподавателя, обмен (внутри этой очереди), отмена. Push-предупреждение «приближение» — за 3 позиции.</figcaption>
+    </div>
+
+    <!-- 2: called, dark -->
+    <div class="frame-block rise-2">
+      <div class="phone" data-theme="dark">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="right"><span class="ms" style="font-size:15px">signal_cellular_alt</span><span class="ms" style="font-size:15px">wifi</span><span class="ms" style="font-size:15px">battery_full</span></span></div>
+          <div class="appbar">
+            <button class="icon-btn"><span class="ms">arrow_back</span></button>
+            <div class="title">
+              <div class="t-tm">Коллоквиум №1 — пределы</div>
+              <div class="t-bs">Математический анализ · сдача идёт</div>
+            </div>
+            <button class="icon-btn"><span class="ms">notifications</span></button>
+          </div>
+          <div class="body">
+            <div class="hero called">
+              <span class="pulse"></span>
+              <div class="state">
+                <span class="chip chip-primary"><span class="ms">record_voice_over</span>Вызван</span>
+                <span class="chip chip-outline">запись 09:32</span>
+              </div>
+              <div class="num"><span class="n">Вас вызывает</span></div>
+              <div class="who" style="font-size:22px; font-weight:700; letter-spacing:-.01em">Петров Игорь Петрович</div>
+              <div class="sub">Аудитория 224 · подойдите сейчас</div>
+              <div class="actions">
+                <button class="btn btn-filled wide"><span class="ms">swap_vert</span>Сменить преподавателя</button>
+              </div>
+              <div class="sub" style="margin-top:8px">Переход — в конец новой очереди; обмен и отмена недоступны</div>
+            </div>
+
+            <div class="seg-wrap">
+              <div class="segmented">
+                <button>Иванов <span class="count">2</span></button>
+                <button class="active">Петров <span class="count">5</span></button>
+                <button>Смирнов <span class="count">0</span></button>
+              </div>
+            </div>
+
+            <div class="list-head">
+              <span class="teacher-tag"><span class="ms">person</span>Очередь Петрова И. П.</span>
+              <span class="t-bs">вы были 3-м</span>
+            </div>
+            <div class="scrollable">
+              <div class="q-list">
+                <div class="q-item">
+                  <span class="pos">1</span>
+                  <span class="who"><span class="name">Иванова Мария Сергеевна</span><span class="group">431 группа</span></span>
+                </div>
+                <div class="q-item">
+                  <span class="pos">2</span>
+                  <span class="who"><span class="name">Волков Степан Андреевич</span><span class="group">427 группа</span></span>
+                </div>
+                <div class="q-item">
+                  <span class="pos">3</span>
+                  <span class="who"><span class="name">Гаврилова Анна Дмитриевна</span><span class="group">428 группа</span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bottom-bar">
+              <button class="nav-item active"><span class="ms">format_list_numbered</span>Очередь</button>
+              <button class="nav-item"><span class="ms">swap_horiz</span>Обмен</button>
+              <button class="nav-item"><span class="ms">notifications</span>Уведомления</button>
+              <button class="nav-item"><span class="ms">history</span>История</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Вызван, тёмная тема.</b> Единственное доступное действие — переход к другому принимающему (индивидуальный режим, до начала приёма). Обмен и отмена скрыты — правила статуса «вызван».</figcaption>
+    </div>
+
+    <!-- 3: not enrolled, common queue -->
+    <div class="frame-block rise-3">
+      <div class="phone">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="right"><span class="ms" style="font-size:15px">signal_cellular_alt</span><span class="ms" style="font-size:15px">wifi</span><span class="ms" style="font-size:15px">battery_full</span></span></div>
+          <div class="appbar">
+            <button class="icon-btn"><span class="ms">arrow_back</span></button>
+            <div class="title">
+              <div class="t-tm">Коллоквиум №1 — пределы</div>
+              <div class="t-bs">Математический анализ · запись открыта</div>
+            </div>
+            <button class="icon-btn"><span class="ms">notifications</span></button>
+          </div>
+          <div class="body">
+            <div class="hero enroll">
+              <div class="state">
+                <span class="chip chip-outline"><span class="ms">schedule</span>Запись открыта до 23:59</span>
+              </div>
+              <div class="who" style="margin-top:12px; font-size:18px; font-weight:600">Общая очередь</div>
+              <div class="sub">Свободный преподаватель вызывает следующего в порядке записи</div>
+              <div class="actions">
+                <button class="btn btn-filled btn-block" style="height:52px; font-size:16px"><span class="ms">add</span>Записаться</button>
+              </div>
+              <div class="sub" style="margin-top:10px; text-align:center">Вы встанете в конец: 24-я позиция</div>
+            </div>
+
+            <div class="list-head">
+              <span class="teacher-tag"><span class="ms">groups</span>Общая очередь · 23</span>
+              <span class="t-bs">обновлено сейчас</span>
+            </div>
+            <div class="scrollable">
+              <div class="q-list">
+                <div class="q-item">
+                  <span class="pos">1</span>
+                  <span class="who"><span class="name">Иванова Мария Сергеевна</span><span class="group">431 группа</span></span>
+                  <span class="chip chip-tertiary" style="height:26px"><span class="ms" style="font-size:14px">co_present</span>На сдаче</span>
+                </div>
+                <div class="q-item">
+                  <span class="pos">2</span>
+                  <span class="who"><span class="name">Волков Степан Андреевич</span><span class="group">427 группа</span></span>
+                  <span class="chip chip-primary" style="height:26px"><span class="ms" style="font-size:14px">record_voice_over</span>Вызван</span>
+                </div>
+                <div class="q-item">
+                  <span class="pos">3</span>
+                  <span class="who"><span class="name">Гаврилова Анна Дмитриевна</span><span class="group">428 группа</span></span>
+                </div>
+                <div class="q-item">
+                  <span class="pos">4</span>
+                  <span class="who"><span class="name">Литвинова Ольга Павловна</span><span class="group">431 группа</span></span>
+                </div>
+                <div class="q-item">
+                  <span class="pos">5</span>
+                  <span class="who"><span class="name">Мельников Даниил Олегович</span><span class="group">427 группа</span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bottom-bar">
+              <button class="nav-item active"><span class="ms">format_list_numbered</span>Очередь</button>
+              <button class="nav-item"><span class="ms">swap_horiz</span>Обмен</button>
+              <button class="nav-item"><span class="ms">notifications</span>Уведомления</button>
+              <button class="nav-item"><span class="ms">history</span>История</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Не записан, общая очередь.</b> Прозрачность с открытия окна: список и позиции видны всем; статусы других участников показаны чипами. Запись — одна кнопка, в конец.</figcaption>
+    </div>
+  </div>
+
+  <!-- Desktop -->
+  <div class="frame-block rise-2" style="margin-top:56px">
+    <div class="desktop">
+      <div class="browser">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="url"><span class="ms" style="font-size:14px">lock</span>tsuqueue.example.ru/assessments/128</span>
+      </div>
+      <div class="d-body">
+        <div class="d-main">
+          <div class="d-head">
+            <div>
+              <div class="t-bs" style="color:var(--md-on-surface-variant)">Математический анализ · сдача идёт</div>
+              <div class="t-hm">Коллоквиум №1 — пределы</div>
+            </div>
+            <span class="badge chip"><span class="ms">record_voice_over</span>Вызван: подойдите к ауд. 224</span>
+          </div>
+          <div class="segmented" style="max-width:520px">
+            <button>Иванов <span class="count">2</span></button>
+            <button class="active">Петров <span class="count">5</span></button>
+            <button>Смирнов <span class="count">0</span></button>
+            <button>Общая <span class="count">23</span></button>
+          </div>
+          <div class="card" style="flex:1; padding:8px;">
+            <div class="q-list">
+              <div class="q-item"><span class="pos">1</span><span class="who"><span class="name">Иванова Мария Сергеевна</span><span class="group">431 группа</span></span></div>
+              <div class="q-item"><span class="pos">2</span><span class="who"><span class="name">Волков Степан Андреевич</span><span class="group">427 группа</span></span></div>
+              <div class="q-item me"><span class="pos">3</span><span class="who"><span class="name">Кузнецов Артём Игоревич — вы</span><span class="group">431 группа</span></span><span class="chip chip-primary" style="height:26px"><span class="ms" style="font-size:14px">record_voice_over</span>Вызван</span></div>
+              <div class="q-item"><span class="pos">4</span><span class="who"><span class="name">Гаврилова Анна Дмитриевна</span><span class="group">428 группа</span></span></div>
+              <div class="q-item"><span class="pos">5</span><span class="who"><span class="name">Литвинова Ольга Павловна</span><span class="group">431 группа</span></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="d-side">
+          <div class="card d-card">
+            <div class="t-tm">Моя запись</div>
+            <p>У Петрова И. П. · аудитория 224 · была 3-й в очереди</p>
+            <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap">
+              <button class="btn btn-filled" style="height:42px">Сменить преподавателя</button>
+            </div>
+            <p style="margin-top:10px; font-size:12.5px">Переход — в конец новой очереди. Обмен и отмена после вызова недоступны.</p>
+          </div>
+          <div class="card d-card">
+            <div class="t-tm">Принимающие</div>
+            <div class="d-teachers" style="margin-top:10px">
+              <span class="chip"><span class="ms">person</span>Иванов А. А.</span>
+              <span class="chip"><span class="ms">person</span>Петров И. П.</span>
+              <span class="chip"><span class="ms">person</span>Смирнов К. Н.</span>
+            </div>
+          </div>
+          <div class="card d-card">
+            <div class="t-tm">Запросы обмена</div>
+            <div class="swap-mini">
+              <span class="ms" style="color:var(--md-primary)">swap_horiz</span>
+              <div class="who">
+                <div style="font-size:13.5px; font-weight:600">Волков С. А. · 2-я позиция</div>
+                <div style="font-size:12px; color:var(--md-on-surface-variant)">хочет обменяться с вами</div>
+              </div>
+              <button class="btn btn-tonal" style="height:36px; padding:0 14px">Открыть</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Десктоп.</b> Двухколоночный layout: очередь слева, панель «моя запись», принимающие и обмен — справа. Вызван-статус продублирован в шапке — заметно на любом размере окна.</figcaption>
+  </div>
+</div>
+</body>
+</html>
