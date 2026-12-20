@@ -24,12 +24,16 @@ export interface AppDeps {
   invitations?: InvitationService;
   onSessionRevoked?: (id: string) => void;
   notifications?: NotificationService;
+  trustProxyHops?: number;
 }
 
-export function createApp({ db, logger, auth, invitations, notifications, onSessionRevoked = () => {} }: AppDeps): Express {
+export function createApp({ db, logger, auth, invitations, notifications, trustProxyHops = 0, onSessionRevoked = () => {} }: AppDeps): Express {
   const app = express();
 
   app.disable('x-powered-by');
+  // Два доверенных hop в deployment: NPM и внутренний frontend Nginx.
+  // Backend не публикуется на хосте, напрямую из интернета недоступен.
+  app.set('trust proxy', trustProxyHops);
   app.use(pinoHttp({
     logger, autoLogging: { ignore: (req) => req.url === '/api/health' },
     serializers: { req: (req) => ({ id: req.id, method: req.method, url: req.url?.split('?')[0] }) },

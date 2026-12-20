@@ -13,7 +13,8 @@
     "migrate": "prisma migrate dev",
     "migrate:deploy": "prisma migrate deploy",
     "studio": "prisma studio",
-    "push:setup": "tsx scripts/setup-push.ts"
+    "push:setup": "tsx scripts/setup-push.ts",
+    "admin:create": "node dist/bootstrap-admin.js"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -30,6 +31,7 @@
     "pino-http": "^10.4.0",
     "socket.io": "^4.8.1",
     "web-push": "^3.6.7",
+    "prisma": "^6.3.0",
     "zod": "^3.25.0"
   },
   "devDependencies": {
@@ -39,7 +41,6 @@
     "@types/nodemailer": "^6.4.17",
     "@types/supertest": "^6.0.2",
     "@types/web-push": "^3.6.4",
-    "prisma": "^6.3.0",
     "supertest": "^7.0.0",
     "socket.io-client": "^4.8.1",
     "tsx": "^4.19.2",

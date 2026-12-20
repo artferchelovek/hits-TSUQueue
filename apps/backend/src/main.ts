@@ -20,11 +20,12 @@ const auth = new AuthService(prisma, {
 const mailer = createMailer({
   host: env.SMTP_HOST, port: env.SMTP_PORT, secure: env.SMTP_SECURE,
   user: env.SMTP_USER, pass: env.SMTP_PASS, from: env.SMTP_FROM,
+  tlsServername: env.SMTP_TLS_SERVERNAME || undefined,
 });
 const invitations = new InvitationService(prisma, mailer, env.APP_URL);
 const notifications = new NotificationService(prisma, createPushSender({ publicKey: env.VAPID_PUBLIC_KEY || undefined, privateKey: env.VAPID_PRIVATE_KEY || undefined, subject: env.VAPID_SUBJECT }));
 const notificationWorker = notifications.start();
-const app = createApp({ db: prisma, logger, auth, invitations, notifications,
+const app = createApp({ db: prisma, logger, auth, invitations, notifications, trustProxyHops: env.TRUST_PROXY_HOPS,
   onSessionRevoked: (id) => bus.emit('session:revoked', id),
 });
 const httpServer = createServer(app);

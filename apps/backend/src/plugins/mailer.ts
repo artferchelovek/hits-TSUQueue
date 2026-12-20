@@ -11,11 +11,12 @@ export interface Mailer {
 }
 
 export function createMailer(config: {
-  host: string; port: number; secure: boolean; user?: string; pass?: string; from: string;
+  host: string; port: number; secure: boolean; user?: string; pass?: string; from: string; tlsServername?: string;
 }): Mailer {
   const transport = nodemailer.createTransport({
     host: config.host, port: config.port, secure: config.secure,
     auth: config.user ? { user: config.user, pass: config.pass } : undefined,
+    tls: config.tlsServername ? { servername: config.tlsServername } : undefined,
     connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 15_000,
   });
   return {
