@@ -1,0 +1,103 @@
+services:
+  # DEV
+
+  postgres:
+    profiles: [dev]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tsu
+      POSTGRES_PASSWORD: tsu
+      POSTGRES_DB: tsuqueue
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tsu -d tsuqueue"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    profiles: [dev]
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+  # PROD
+
+  tsuqueue-db:
+    profiles: [prod]
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tsu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: tsuqueue
+    volumes:
+      - pgdata_prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tsu -d tsuqueue"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  tsuqueue-api:
+    profiles: [prod]
+    image: ${BACKEND_IMAGE:-tsuqueue-api:local}
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    restart: unless-stopped
+    init: true
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://tsu:${POSTGRES_PASSWORD:-}@tsuqueue-db:5432/tsuqueue
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-2}
+      SMTP_HOST: ${SMTP_HOST:-smtp-server}
+      SMTP_PORT: ${SMTP_PORT:-25}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      VAPID_SUBJECT: ${APP_URL:-}
+    command: ["sh", "-c", "npm run migrate:deploy && exec node dist/main.js"]
+    networks:
+      - default
+      - smtp
+    depends_on:
+      tsuqueue-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  tsuqueue-web:
+    profiles: [prod]
+    image: ${FRONTEND_IMAGE:-tsuqueue-web:local}
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8082}:8080"
+    depends_on:
+      tsuqueue-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+networks:
+  smtp:
+    external: true
+    name: ${SMTP_NETWORK:-smtp_network}
+
+volumes:
+  pgdata:
+  pgdata_prod:

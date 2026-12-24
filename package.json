@@ -16,8 +16,8 @@
     "build": "npm run build -w packages/shared && npm run generate -w apps/backend && npm run build -w apps/backend && npm run build -w apps/frontend",
     "test": "npm run test --workspaces --if-present",
     "test:integration": "npm run build -w packages/shared && npm run test:integration -w apps/backend",
-    "db:up": "docker compose up -d",
-    "db:down": "docker compose down",
+    "db:up": "docker compose -f compose.yml --profile dev up -d",
+    "db:down": "docker compose -f compose.yml --profile dev down",
     "db:migrate": "npm run migrate -w apps/backend"
   }
 }
